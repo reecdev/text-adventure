@@ -1,0 +1,98 @@
+<div id="app">
+    <div id="chat"><p></p></div>
+    <div id="control">
+        <button onclick="send('A')">A</button>
+        <button onclick="send('B')">B</button>
+        <button onclick="send('C')">C</button>
+        <button onclick="send('D')">D</button>
+        <button onclick="send('/clear')">(reset game)</button>
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+<script>
+    const socket = io();
+    const $ = function(e){return document.querySelector(e)};
+    let re = $("#chat").lastChild;
+    function brk(){
+        $("#chat").append(document.createElement("p"));
+        re = $("#chat").lastChild;
+        $("#app").scrollTo({
+            top: $("#app").scrollHeight,
+            behavior: 'smooth'
+        });
+    }
+    function reset(){
+        $("#chat").innerHTML = "";
+        brk();
+        re.textContent = `You wake up in the middle of the forest. You're groggy, thirsty, and hungry. You can barely keep your eyes open.
+You have no clothing or items or posessions on you at all. You have to survive. It appears to be 6:32 PM. Night is soon.
+There are other animals, crops, and a river nearby. There are no signs of civilization here.
+However, the enviroment is very hostile. There are tons of parasites everywhere. This isn't a normal forest.
+A dangerous species of leech lives here. The sleeping leech. When it grabs onto you, it knocks you unconscious with
+it's sleep-inducing venom and steals all of your nutrients while you're out. Even worse, it numbs you when it grabs onto you,
+so you can't feel it until it's too late.
+
+What do you do?
+A) Walk around the forest
+B) Search for food
+C) Walk to the river
+D) Build tools from stones and sticks`;
+        brk();
+    }
+    function send(v){
+        if(v === "/clear"){
+            reset();
+        }else{
+            re.textContent = "You chose: "+v;
+            brk();
+        }
+        $("#app").scrollTo({
+            top: $("#app").scrollHeight,
+            behavior: 'smooth'
+        });
+        socket.emit("message", v);
+    }
+    socket.on("token", function(msg){
+        if(!msg.includes("-") && !msg.includes("`")){
+            re.textContent = re.textContent + msg;
+        }
+        $("#app").scrollTo({
+            top: $("#app").scrollHeight,
+            behavior: 'smooth'
+        });
+    });
+    socket.on("finish", brk);
+    reset();
+</script>
+<style>
+    body{
+        color: white;
+        background-color: #212121;
+    }
+    *{
+        font-family: "Georgia", serif;
+        font-size: 20px;
+    }
+    button{
+        cursor: pointer;
+    }
+    #chat{
+        display: flex;
+        flex-direction: column;
+    }
+    p{
+        white-space: pre-wrap;
+    }
+    #app{
+        position: fixed;
+        width: 750px;
+        height: calc(100% - 100px);
+        top: 50px;
+        left: calc(50vw - 375px);
+        overflow-y: scroll;
+    }
+    ::-webkit-scrollbar{
+        width: 0px;
+        background: transparent;
+    }
+</style>
